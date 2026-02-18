@@ -1,54 +1,24 @@
 import requests
 import string
 
-def find_meal_with_least_ingredients():
-    base_url = "https://www.themealdb.com/api/json/v1/1/search.php?f="
+def simplest_meal():
+    url = "https://www.themealdb.com/api/json/v1/1/search.php?f="
     min_ingredients = float('inf')
-    least_ingredient_meal = None
-
-    print("Scanning database for the meal with the least ingredients...")
-
-    # Iterate through every letter of the alphabet
-    for letter in string.ascii_lowercase:
-        response = requests.get(base_url + letter)
+    simplest_meal = None
+    for i in string.ascii_lowercase:
+        response = requests.get(url + i)
         data = response.json()
-
-        # Check if the API returned any meals for this letter
-        if data.get('meals'):
+        if data['meals']:
             for meal in data['meals']:
-                # Count non-empty ingredient fields
-                ingredient_count = 0
-                for i in range(1, 21):
-                    ingredient = meal.get(f'strIngredient{i}')
-                    # The API may return None or an empty string for missing ingredients
-                    if ingredient and ingredient.strip():
-                        ingredient_count += 1
-                
-                # Update the minimum if a lower count is found
+                ingredient_count = sum(1 for j in range(1, 21) if meal.get(f'strIngredient{j}'))
                 if ingredient_count < min_ingredients:
                     min_ingredients = ingredient_count
-                    least_ingredient_meal = meal
-
-    # Display results
-    if least_ingredient_meal:
-        print("\n" + "="*30)
-        print("MEAL WITH LEAST INGREDIENTS")
-        print("="*30)
-        print(f"Name: {least_ingredient_meal['strMeal']}")
-        print(f"Category: {least_ingredient_meal['strCategory']}")
-        print(f"Area: {least_ingredient_meal['strArea']}")
-        print(f"Number of Ingredients: {min_ingredients}")
-        print("\nIngredients:")
-        for i in range(1, 21):
-            ing = least_ingredient_meal.get(f'strIngredient{i}')
-            meas = least_ingredient_meal.get(f'strMeasure{i}')
-            if ing and ing.strip():
-                print(f"- {ing} ({meas})")
-        
-        print("\nInstructions:")
-        print(least_ingredient_meal['strInstructions'])
-    else:
-        print("No meals found.")
+                    simplest_meal = meal
+    return simplest_meal, min_ingredients
 
 if __name__ == "__main__":
-    find_meal_with_least_ingredients()
+    meal, min_ingredients = simplest_meal()
+    if meal:
+        print(f"Meal with the least ingredients: {meal['strMeal']} ({min_ingredients} ingredients)")
+    else:
+        print("No meals found.")
